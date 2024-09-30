@@ -1,4 +1,4 @@
-# COMP3300/COMP6330 Assignment 2
+# COMP3300/COMP6330 Assignment 3
 
 ## Deadline and submission instructions
 
