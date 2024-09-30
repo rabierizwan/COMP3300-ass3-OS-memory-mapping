@@ -1,0 +1,166 @@
+#include "types.h"
+#include "x86.h"
+#include "defs.h"
+#include "date.h"
+#include "param.h"
+#include "memlayout.h"
+#include "mmu.h"
+#include "proc.h"
+#include "procinfo.h"
+#include "pageinfo.h"
+
+// needed for sys_procinfo 
+extern int getprocinfo(int, struct procinfo_t *); 
+
+int
+sys_fork(void)
+{
+  return fork();
+}
+
+int
+sys_exit(void)
+{
+  exit();
+  return 0;  // not reached
+}
+
+int
+sys_wait(void)
+{
+  return wait();
+}
+
+int
+sys_kill(void)
+{
+  int pid;
+
+  if(argint(0, &pid) < 0)
+    return -1;
+  return kill(pid);
+}
+
+int
+sys_getpid(void)
+{
+  return myproc()->pid;
+}
+
+int
+sys_sbrk(void)
+{
+  int addr;
+  int n;
+
+  if(argint(0, &n) < 0)
+    return -1;
+  addr = myproc()->sz;
+  if(growproc(n) < 0)
+    return -1;
+  return addr;
+}
+
+int
+sys_sleep(void)
+{
+  int n;
+  uint ticks0;
+
+  if(argint(0, &n) < 0)
+    return -1;
+  acquire(&tickslock);
+  ticks0 = ticks;
+  while(ticks - ticks0 < n){
+    if(myproc()->killed){
+      release(&tickslock);
+      return -1;
+    }
+    sleep(&ticks, &tickslock);
+  }
+  release(&tickslock);
+  return 0;
+}
+
+// return how many clock tick interrupts have occurred
+// since start.
+int
+sys_uptime(void)
+{
+  uint xticks;
+
+  acquire(&tickslock);
+  xticks = ticks;
+  release(&tickslock);
+  return xticks;
+}
+
+// new syscalls
+
+// shutdown the system
+int 
+sys_halt(void)
+{
+  outw(0x604, 0x2000);
+
+  return 0; // never reached if shutdown successful
+}
+
+// query information about a virtual address
+int sys_pageinfo(void)
+{
+  int n; 
+  char *s; 
+  if(argint(0, &n) < 0)
+    return -1;
+  if(argptr(1, &s, sizeof(pageinfo_t)) < 0)
+    return -1;
+  return pageinfo((void *)n, (void *)s); 
+}
+
+// Stub -- ignore this
+int sys_trace(void)
+{
+   return -1; 
+}
+
+// Stub -- ignore this
+int sys_procinfo(void)
+{
+  return -1; 
+}
+
+// TODO: implement this for assignment 3
+int sys_mmap(void)
+{
+  int n;
+  int len; 
+  int prot; 
+  void *addr; 
+
+  if(argint(0, &n) < 0)
+    return -1;
+  addr = (void *) n; 
+  if(argint(1, &len) < 0)
+    return -1; 
+  if(argint(2, &prot) < 0)
+    return -1; 
+
+  return (int)mmap(addr, len, prot); 
+
+}
+
+// TODO: implement this for assignment 3
+int sys_munmap(void)
+{
+  int n;
+  int len; 
+  void *addr; 
+
+  if(argint(0, &n) < 0)
+    return -1;
+  addr = (void *) n; 
+  if(argint(1, &len) < 0)
+    return -1; 
+  return munmap(addr, len);
+}
