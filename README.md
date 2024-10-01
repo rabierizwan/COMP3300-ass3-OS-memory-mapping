@@ -52,7 +52,7 @@ Page #:  0  1  2  3  4  5  6  7  8
 where page number shows the page number relative to MMAPBASE, so page #0 is at address MMAPBASE, page #1 at MMAPBASE+PAGESIZE, and so on, and where a `[x]` indicates that page is already mapped and `[ ]` indicates it is still available. 
 If a request is made to, say, `mmap(MMAPBASE, 2 * PAGESIZE, 0)` then your implementation must return `MMAPBASE+PAGESIZE` (i.e., page 1), as the requested two pages will fit in the free space between page 0 and 4.  
 
-The mmap-ed pages must be located above a MMAPBASE, which is defined to be 0x60000000, and below the kernel base (KERNBASE=0x80000000) of xv6. A request to mmap addresses below MMAPBASE or at or above KERNBASE must be rejected. 
+The mmap-ed pages must be located above a MMAPBASE, which is defined to be 0x60000000, and below the kernel base (KERNBASE=0x80000000) of xv6. 
 
 While allocating memory pages for `mmap(addr, length)`, if any of the pages within the range fail to be allocated, mmap should fail (return -1), and all the pages allocated for this request so far must be freed. For example, suppose a process makes a request to `mmap(addr, 20 * PGSIZE)`, and in the process of allocating these pages (using `kalloc()`), the 5th allocation fails (e.g., kernel runs out of free physical pages to allocate), then all the previous four pages allocated already must be unmapped and freed (using `kfree()`). 
 
