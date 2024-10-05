@@ -416,7 +416,7 @@ int munmap(void *addr, int len)
 
   struct proc *curproc = myproc();
   uint start = (uint) addr;
-  uint end = PGROUNDUP((uint) start + len-1);
+  uint end = PGROUNDUP((uint) start + len-1); // could remove -1
 
   if (start >= KERNBASE || end >= KERNBASE) return -1;
 

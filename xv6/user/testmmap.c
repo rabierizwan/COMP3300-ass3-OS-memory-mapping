@@ -230,6 +230,7 @@ void test11()
     pageinfo_t pi; 
 
     s = mmap(NULL, 4096, 1); 
+    //printf(1, "%p", s);
     if(pageinfo(s, &pi) == -1) 
     {
         printf(1, "pageinfo error\n");
