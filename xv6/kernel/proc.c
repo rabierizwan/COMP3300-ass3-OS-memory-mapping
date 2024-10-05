@@ -202,6 +202,7 @@ fork(void)
 
   // Clear %eax so that fork returns 0 in the child.
   np->tf->eax = 0;
+  // PTE_W
 
   for(i = 0; i < NOFILE; i++)
     if(curproc->ofile[i])
