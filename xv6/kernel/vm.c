@@ -472,7 +472,7 @@ void * find_contiguous_pages(uint start, int num_pages, int permissions) {
               *previous_pte = 0;
             }
           }
-          return (void*)-1; // Allocation failure
+          return (void*)-1; // allocation failure
         }
         memset(page, 0, PGSIZE);
         // Map the virtual address to the physical page
@@ -485,8 +485,6 @@ void * find_contiguous_pages(uint start, int num_pages, int permissions) {
 }
 
 void * mmap(void *hint, int len, int prot) {
-
-
   uint start;
   int permissions = prot ? PTE_W | PTE_U : PTE_U;
 
@@ -503,6 +501,8 @@ void * mmap(void *hint, int len, int prot) {
 
   // Try to allocate pages from hint or MMAPBASE up to KERNBASE
   void *result = find_contiguous_pages((uint)start, num_pages, permissions);
+  // Run the find_contiguous_pages() again only if cant find contigous pages
+  // from hint to kernbase. run it again from MMAPBASE till Kernbase
   if (result == (void*)-1 && hint) {
     // Retry if no contiguous block found, starting from MMAPBASE
     result = find_contiguous_pages((uint)MMAPBASE, num_pages, permissions);
@@ -510,117 +510,6 @@ void * mmap(void *hint, int len, int prot) {
   return result;
 
 }
-
-
-
-// TODO: implement this for assignment 3
-// void * mmap(void *hint, int len, int prot)
-// {
-//   struct proc *curporc = myproc();
-//   struct proc *p;
-//   int i,j;
-//   uint start, end, end_base;
-//   int permissions = prot ? PTE_W | PTE_U : PTE_U;
-//   if (!hint) {
-//     start = (uint) MMAPBASE;  
-//   } 
-//   else {
-//   start = (uint) hint;
-//   }
- 
-//   end = (uint) (start + len);
-  
-//   start = PGROUNDUP(start);
-//   end = PGROUNDUP(end);
-
-//   end_base = KERNBASE;
-//   int num_pages = (len + PGSIZE - 1) / PGSIZE;
-//   ///////////////////////////////////////////////////////
-//   // if hint NOT NULL
-//     if (hint) {
-//       int count_pages_allocated = 0;
-//       uint current_page;
-//       start = (uint) hint;  
-//       start = PGROUNDUP(start);
-//       for (current_page = start; current_page < KERNBASE; current_page+=PGSIZE) {
-//         count_pages_allocated = 0;
-//         pte_t * current_pte = walkpgdir(curporc->pgdir, (void*)current_page, 1);
-//           // Continue If the returned pte is already present
-//           if (current_pte && (*current_pte & PTE_P)) {
-//             continue;
-//           }
-//         ///////////////////////////THE SAUCE///////////////////////////////
-//         for (i = 0; i < num_pages; i++) {
-//           uint current_va = current_page + i*PGSIZE;
-
-//           pte_t * current_pte = walkpgdir(curporc->pgdir, (void*)current_va, 1);
-//           // If the returned pte is already present, return -1 as its already been mapped
-//           if (current_pte && (*current_pte & PTE_P)) {
-//             if (count_pages_allocated == 0) continue;
-//             else {
-
-//             }
-//           }
-
-//           // Bro You need to create a physical page
-//           void* page = kalloc();
-//           if (!page) {
-//             // If the page allocation fails,
-//             // I have to de-allocate previously assigned pages
-//             for (j = 0; j < i; j++) {
-//               uint previous_va = current_page + j*PGSIZE;
-//               pte_t *previous_pte = walkpgdir(curporc->pgdir, (void*)previous_va, 0);
-//               if (previous_pte && (*previous_pte & PTE_P)) {
-//                 kfree((char *) P2V(PTE_ADDR(previous_pte)));
-//                 previous_pte = 0;
-//               }
-//             }
-//             return (void*) -1;
-//           }
-
-//           mappages(curporc->pgdir, (void* )current_va, PGSIZE, (uint) V2P(page), permissions);   
-//         }
-//         ///////////////////////////////////////////////////////////////////
-//       }
-//   } 
-
-
-
-
-//   ///////////////////////////////////////////////////////
-//   // Check if the end exceeds the KERNBASE
-//   //if (end >= KERNBASE) return (void*)-1; // Prevent crossing into kernel space
-
-//   for (i = 0; i < num_pages; i++) {
-//     uint current_va = start + i*PGSIZE;
-
-//     pte_t * current_pte = walkpgdir(curporc->pgdir, (void*)current_va, 1);
-//     // If the returned pte is already present, return -1 as its already been mapped
-//     if (current_pte && (*current_pte & PTE_P)) {
-//       return (void*) -1;
-//     }
-
-//     // Bro You need to create a physical page
-//     void* page = kalloc();
-//     if (!page) {
-//       // If the page allocation fails,
-//       // I have to de-allocate previously assigned pages
-//       for (j = 0; j < i; j++) {
-//         uint previous_va = start + j*PGSIZE;
-//         pte_t *previous_pte = walkpgdir(curporc->pgdir, (void*)previous_va, 0);
-//         if (previous_pte && (*previous_pte & PTE_P)) {
-//           kfree((char *) P2V(PTE_ADDR(previous_pte)));
-//           previous_pte = 0;
-//         }
-//       }
-//       return (void*) -1;
-//     }
-
-//     mappages(curporc->pgdir, (void* )current_va, PGSIZE, (uint) V2P(page), permissions);   
-//   }
-//   return (void *)start; 
-// }
-
 
 //PAGEBREAK!
 // Blank page.
