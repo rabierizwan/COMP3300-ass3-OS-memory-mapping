@@ -250,13 +250,13 @@ exit(void)
   end_op();
   curproc->cwd = 0;
 
-  //////////UN MAP the processes mapped region/pages///////////
-  uint start = MMAPBASE;
-  //uint end = KERNBASE;
-  int len = KERNBASE - start;
-  munmap((void *) start, len);
+  // //////////UN MAP the processes mapped region/pages///////////
+  // uint start = MMAPBASE;
+  // //uint end = KERNBASE;
+  // int len = KERNBASE - start;
+  // munmap((void *) start, len);
 
-  //////////////////////////////////////////////////////
+  // //////////////////////////////////////////////////////
 
 
   acquire(&ptable.lock);
